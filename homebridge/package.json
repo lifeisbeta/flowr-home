@@ -1,0 +1,14 @@
+{
+  "name": "homebridge-flowr",
+  "displayName": "Flowr",
+  "version": "0.1.0",
+  "description": "Puts Flowr smart Wallflowers into Apple Home as air purifiers: power, intensity, schedule, bulb life and a reset for new bulbs.",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "keywords": ["homebridge-plugin"],
+  "engines": { "node": ">=20", "homebridge": "^1.8.0 || ^2.0.0" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "files": ["index.js", "lib", "config.schema.json", "README.md"]
+}

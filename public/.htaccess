@@ -1,0 +1,63 @@
+# fleet-backup-deny v1 (2026-11-18). Hand-made backups, dumps and editor leftovers are never served.
+# Apache serves anything that isn't .php as raw text, so config.php.bak-<anything> leaked every secret
+# (DealerChips, Wingpedia, Preppr, Trekkr, Upkeep, WrkFit, Nov 2026). Applies to this folder and below.
+<FilesMatch "(?i)(^\.env|^\.secrets|config[^/]*\.php\..+$|\.(bak|orig|old|save|swp|swo|sql|log)$|\.(sql|tar)\.gz$|\.(tar|tgz)$|\.(bak|old|orig|save)[-_.]|~$)">
+    Require all denied
+</FilesMatch>
+# end fleet-backup-deny
+
+# ── Abusive-scraper guard (fleet standard, added 2026-09-03) ──────────────────
+# On 2026-09-03 a Lightpanda swarm sent lifeisbeta.com 376,712 requests in nine
+# hours from ~29,000 IPs (residential proxies, so IP blocking is useless) and
+# took the site down. It was not an attack: zero POSTs, zero probes at
+# wp-login/.env/xmlrpc. It followed links into a filter-URL space that never
+# ran out, and shared hosting could not absorb the rate.
+#
+# Denied here, at the top of the file, because [F] costs one string compare and
+# never starts PHP. Two details that are load-bearing:
+#
+#  1. The REDIRECT_STATUS guard is REQUIRED. Without it, [F] internally
+#     redirects to the 403 document, that request re-enters this file, matches
+#     the same UA and loops until Apache's 10-redirect cap turns every request
+#     into a 500 (error log fills with AH00124). Verified the hard way.
+#  2. This uses mod_rewrite rather than "Require not env" deliberately. Several
+#     fleet sites carry Basic Auth, and a second authz container at the same
+#     scope is implicitly OR-ed, so a bare "Require all granted" would have
+#     turned their password gate off.
+#
+# Search engines are NOT in this list. These are scrapers and SEO harvesters
+# that send no traffic back. Add GPTBot/ClaudeBot/CCBot only if you decide to
+# opt out of AI crawling; that is a content choice, not a stability one.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{HTTP_USER_AGENT} (Lightpanda|Bytespider|PetalBot|DataForSeoBot|MJ12bot|DotBot|SeekportBot|Barkrowler) [NC]
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+# ── Flowr routing ──────────────────────────────────────────────────────────────
+# Everything under /api/ goes to the one PHP router. /app/ is a plain folder with index.html.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^api(/.*)?$ api/index.php [L,QSA]
+</IfModule>
+
+# Pass the Authorization header through to PHP (DreamHost strips it otherwise).
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+AddType application/manifest+json .webmanifest
+<Files "sw.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, max-age=0"
+    </IfModule>
+</Files>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|js|css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+DirectoryIndex index.html index.php
+Options -Indexes
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>

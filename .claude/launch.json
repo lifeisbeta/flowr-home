@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "flowr",
+      "runtimeExecutable": "php",
+      "runtimeArgs": ["-S", "localhost:8091", "-t", "public", "server/dev-router.php"],
+      "port": 8091
+    }
+  ]
+}

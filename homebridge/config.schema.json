@@ -1,0 +1,16 @@
+{
+  "pluginAlias": "Flowr",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Each Flowr diffuser shows up in Apple Home as an air purifier. Fan speed is intensity (25, 50, 75, 100 = Low, Medium, High, Max), Auto follows your Flowr schedule, Manual ignores it, filter life is how much bulb is left, and resetting the filter marks a new bulb. Rename the tile to change the scent.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": { "title": "Name", "type": "string", "default": "Flowr", "required": true },
+      "server": { "title": "Flowr Server", "type": "string", "default": "https://flowr.kithold.com", "required": true },
+      "bridgeToken": { "title": "Bridge Token", "description": "From the Flowr account setup. Keep it private.", "type": "string", "required": true },
+      "pollSeconds": { "title": "Check Flowr Every (Seconds)", "type": "integer", "default": 20, "minimum": 10, "maximum": 300 },
+      "lowPercent": { "title": "Replace-Bulb Warning At (%)", "type": "integer", "default": 15, "minimum": 1, "maximum": 50 }
+    }
+  }
+}

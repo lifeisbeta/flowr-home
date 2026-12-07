@@ -1,0 +1,4 @@
+# API responses are never cached by DreamHost's proxy or the browser.
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-store"
+</IfModule>

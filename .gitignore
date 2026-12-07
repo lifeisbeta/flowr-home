@@ -1,0 +1,10 @@
+.env
+.secrets.env
+.env.local
+node_modules/
+*.log
+.DS_Store
+tools/out/
+art/
+trailer/out/
+trailer/music/*/
