@@ -25,6 +25,7 @@
         <a href="#look">Screens</a>
         <a href="#home">Apple Home</a>
         <a href="#paths">Setup</a>
+        <a href="#open-source">Open Source</a>
         <a href="#status">Status</a>
       </nav>
       <a class="btn small" href="/app/">Open the App</a>
@@ -223,12 +224,28 @@
     </div>
   </section>
 
+  <section id="open-source" class="wrap oss">
+    <div>
+      <p class="eyebrow">Open Source</p>
+      <h2>Every Line Is on GitHub.</h2>
+      <p class="lede">Flowr is free and open source under the Apache 2.0 license: the script that runs on your plug, the app, the server and the Homebridge plugin. Read exactly what runs in your house, run your own copy, or help add more plugs.</p>
+      <div class="cta"><a class="btn" href="https://github.com/lifeisbeta/flowr-home" rel="noopener">View the Code on GitHub</a><a class="btn ghost" href="https://github.com/lifeisbeta/flowr-home#run-it-yourself" rel="noopener">Run Your Own</a></div>
+    </div>
+    <ul class="oss-list">
+      <li><b>Plug script</b><span>The schedule and strength logic that runs on the Shelly</span></li>
+      <li><b>App and server</b><span>Plain JavaScript and PHP, no build step</span></li>
+      <li><b>Homebridge plugin</b><span>Flowr in Apple Home as an air purifier</span></li>
+      <li><b>Pretend plug</b><span>Try it all without any hardware</span></li>
+    </ul>
+  </section>
+
   <section id="status" class="wrap">
     <p class="eyebrow">Where It Stands</p>
     <h2>Built, Tested, Waiting on the Mail.</h2>
     <ol class="timeline">
       <li class="done"><span class="when">Done</span><div><h3>Server, App and Plug Script</h3><p>All three work end to end against a simulated Shelly that runs the real plug script.</p></div></li>
       <li class="done"><span class="when">Done</span><div><h3>Apple Home Plugin</h3><p>Tested against the same HomeKit library Homebridge uses: speed, Auto/Manual, renaming and filter reset all land.</p></div></li>
+      <li class="done"><span class="when">Done</span><div><h3>Open Source</h3><p>Everything is on <a href="https://github.com/lifeisbeta/flowr-home">GitHub</a> under the Apache 2.0 license.</p></div></li>
       <li><span class="when">Dec 16</span><div><h3>Real Plugs Arrive</h3><p>Install the script, plug in a real Wallflower, and see how the cycling smells in a real room.</p></div></li>
       <li><span class="when">Next</span><div><h3>iPhone App</h3><p>The same app, wrapped for the home screen.</p></div></li>
       <li><span class="when">Later</span><div><h3>Home Without a Bridge</h3><p>Matter firmware on the plug, so it shows up in Apple Home as an air purifier with nothing else to install.</p></div></li>
@@ -241,6 +258,7 @@
       <details><summary>Is it safe to switch a Wallflower on and off all day?</summary><p>It's a few-watt heater, and switching power is all a timer plug does. The Shelly is UL listed and rated for 15 amps. Flowr just turns the heater on and off, the same as unplugging it. Still, it's your plug, your Wallflower and your outlet: follow the warnings that came with them, and use Flowr at your own risk. See the <a href="/terms/">Terms</a>.</p></details>
       <details><summary>Does it work with other smart plugs?</summary><p>Not yet. The Shelly is the one plug we found that can run its own script and measure power, which is what lets the schedule survive a Wi-Fi outage and the bulb tracking count real heating time.</p></details>
       <details><summary>Do I need Homebridge?</summary><p>No. The Flowr app does everything without it. Homebridge only adds the full controls inside Apple Home.</p></details>
+      <details><summary>Is Flowr free?</summary><p>Yes. The code is open source under the Apache 2.0 license, and you can run your own copy. It's all on <a href="https://github.com/lifeisbeta/flowr-home">GitHub</a>.</p></details>
       <details><summary>Can I use more than one?</summary><p>Yes. Each Wallflower gets its own plug, its own card in the app and its own tile in Home.</p></details>
     </div>
   </section>
@@ -248,7 +266,7 @@
   <footer class="foot">
     <div class="wrap">
       <div class="logo"><img src="/img/mark.png" alt="" width="34" height="40"><span>Flowr</span></div>
-      <p>An independent project, provided as is with no warranty. Use at your own risk. Not affiliated with or endorsed by Bath &amp; Body Works or Shelly. Wallflowers is a trademark of Bath &amp; Body Works. <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
+      <p>An independent project, provided as is with no warranty. Use at your own risk. Not affiliated with or endorsed by Bath &amp; Body Works or Shelly. Wallflowers is a trademark of Bath &amp; Body Works. <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="https://github.com/lifeisbeta/flowr-home">Source on GitHub</a></p>
     </div>
   </footer>
 </body>
