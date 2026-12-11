@@ -110,6 +110,7 @@
       <h2>Make a Wallflower Smart</h2>
       <p>Add the Wallflower you plugged into a Shelly plug, then put Flowr on the plug.</p>
       <button class="btn primary" data-act="add">Add a Diffuser</button>
+      <p class="buy-note">Need a plug? <a href="https://www.amazon.com/s?k=Shelly+Plug+US+Gen4&tag=flowrgear-20" target="_blank" rel="sponsored noopener">Get a Shelly Plug US Gen4 on Amazon</a>.<br><small>As an Amazon Associate, Flowr earns from qualifying purchases.</small></p>
     </div>`;
 
   function viewHome() {
@@ -408,6 +409,7 @@
       <p class="hint">Plug the Shelly into the wall and the Wallflower into the Shelly, and join the Shelly to your Wi-Fi with the Shelly app. Then, from a Mac on the same Wi-Fi, run this in the Flowr folder:</p>
       <div class="code">${esc(s.install)}</div>
       <p class="hint">The plug checks in within a minute. The card will switch from Waiting for Plug to Heating or Resting.</p>
+      <p class="hint">Don't have the plug yet? <a href="https://www.amazon.com/s?k=Shelly+Plug+US+Gen4&tag=flowrgear-20" target="_blank" rel="sponsored noopener">Get a Shelly Plug US Gen4 on Amazon</a>. <small>(Flowr earns from qualifying purchases.)</small></p>
       <button class="btn block" data-close>Done</button>`, (sheet) => sheet.querySelector('[data-close]').addEventListener('click', closeSheet));
   }
 

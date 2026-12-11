@@ -200,3 +200,6 @@ body { min-height: 100dvh; }
 .tabbar-in { grid-template-columns: repeat(4, 1fr); }
 .avatar.tab { width: 27px; height: 27px; font-size: 11px; box-shadow: 0 0 0 1.5px var(--line); }
 .tabbar a.on .avatar.tab { box-shadow: 0 0 0 2px var(--accent); }
+.empty .buy-note { margin: 22px 0 0; font-size: 14px; }
+.empty .buy-note small, .hint small { font-size: 12px; opacity: 0.8; }
+.buy-note a, .hint a { color: var(--accent); }
