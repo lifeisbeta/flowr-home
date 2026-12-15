@@ -25,7 +25,7 @@ if (preg_match('#^/plug/([a-f0-9]{40})(/report)?$#', $path, $m)) {
     if (!$d) respond(['error' => 'Unknown plug.'], 404);
     if (empty($m[2]) && $method === 'GET') {
         // A config read counts as a sign of life too.
-        db()->prepare('UPDATE diffusers SET last_seen_at = UTC_TIMESTAMP() WHERE id = ?')->execute([(int)$d['id']]);
+        mark_seen($d);
         respond(plug_config($d));
     }
     if (!empty($m[2]) && $method === 'POST') {
@@ -255,7 +255,7 @@ if (preg_match('#^/diffusers/(\d+)/refills$#', $path, $m) && $method === 'GET') 
 if (preg_match('#^/diffusers/(\d+)/setup$#', $path, $m) && $method === 'GET') {
     $d = own_diffuser((int)$m[1], $hh);
     $base = rtrim(env('PUBLIC_URL', 'https://flowr.kithold.com'), '/');
-    respond(['plug_url' => "{$base}/api/plug/{$d['plug_token']}", 'install' => "./tools/install-plug.sh <plug-ip> {$d['plug_token']}"]);
+    respond(['plug_url' => "{$base}/api/plug/{$d['plug_token']}", 'install' => "./tools/install-plug.sh <plug-ip> {$d['plug_token']}", 'seen' => $d['last_seen_at'] !== null, 'gaps' => plug_gaps((int)$d['id']), 'gap_days' => GAP_DAYS]);
 }
 
 if (preg_match('#^/diffusers/(\d+)$#', $path, $m) && $method === 'DELETE') {

@@ -105,7 +105,8 @@ function report(st) {
     energy_wh: st.aenergy ? st.aenergy.total : null,
     heat_s: sent,
     ext: sentExt,
-    v: cfg ? cfg.v : 0
+    v: cfg ? cfg.v : 0,
+    up: Math.floor(Shelly.getUptimeMs() / 1000) // lets the server tell a reboot from a Wi-Fi drop
   };
   Shelly.call("HTTP.POST", { url: FLOWR_URL + "/report", body: JSON.stringify(body), content_type: "application/json", timeout: 10 },
     function (res, err) {

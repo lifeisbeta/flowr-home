@@ -155,7 +155,7 @@
       <section class="card">
         <h2 class="card-title">Your Diffusers</h2>
         <div class="list">
-          ${state.diffusers.map((d) => `<button class="list-row tap" data-act="plug" data-id="${d.id}"><div><div>${esc(d.name)}</div><div class="row-sub">${d.never_seen ? 'Plug not connected yet' : d.online ? 'Plug connected' : 'Plug offline'}</div></div>${icon('chev', 'chev')}</button>`).join('') || '<div class="list-row muted">None yet.</div>'}
+          ${state.diffusers.map((d) => `<button class="list-row tap" data-act="plug" data-id="${d.id}"><div><div>${esc(d.name)}</div><div class="row-sub">${d.never_seen ? 'Plug not connected yet' : (d.online ? 'Plug connected' : 'Plug offline') + (d.missed_7d ? ` · ${d.missed_7d} missed check-in${d.missed_7d === 1 ? '' : 's'} this week` : '')}</div></div>${icon('chev', 'chev')}</button>`).join('') || '<div class="list-row muted">None yet.</div>'}
         </div>
         <button class="btn primary block" data-act="add" style="margin-top:14px">${icon('plus')}Add a Diffuser</button>
       </section>
@@ -405,12 +405,25 @@
   async function setupSheet(id) {
     const s = await api(`/diffusers/${id}/setup`);
     openSheet(`
-      <h2>Connect the Plug</h2>
+      ${s.seen ? connectionHtml(s) : ''}
+      <h2>${s.seen ? 'Reinstall on the Plug' : 'Connect the Plug'}</h2>
       <p class="hint">Plug the Shelly into the wall and the Wallflower into the Shelly, and join the Shelly to your Wi-Fi with the Shelly app. Then, from a Mac on the same Wi-Fi, run this in the Flowr folder:</p>
       <div class="code">${esc(s.install)}</div>
       <p class="hint">The plug checks in within a minute. The card will switch from Waiting for Plug to Heating or Resting.</p>
       <p class="hint">Don't have the plug yet? <a href="https://www.amazon.com/s?k=Shelly+Plug+US+Gen4&tag=flowrgear-20" target="_blank" rel="sponsored noopener">Get a Shelly Plug US Gen4 on Amazon</a>. <small>(Flowr earns from qualifying purchases.)</small></p>
       <button class="btn block" data-close>Done</button>`, (sheet) => sheet.querySelector('[data-close]').addEventListener('click', closeSheet));
+  }
+
+  // Missed check-ins: stretches when the plug went quiet for more than two minutes.
+  function connectionHtml(s) {
+    const when = (utc) => new Date(utc.replace(' ', 'T') + 'Z').toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    const why = (r) => (r === true ? 'Plug restarted (power cut or crash)' : r === false ? 'Plug stayed on, lost its connection' : 'Cause not known yet');
+    const dur = (m) => (m < 60 ? `${Math.max(1, m)} min` : `${Math.round(m / 6) / 10} hr`);
+    const rows = s.gaps.map((g) => `<div class="list-row"><div><div>${esc(when(g.started_at))}, offline ${dur(g.minutes)}</div><div class="row-sub">${why(g.restarted)}</div></div></div>`).join('');
+    return `
+      <h2>Connection</h2>
+      <p class="hint">${s.gaps.length ? `${s.gaps.length} missed check-in${s.gaps.length === 1 ? '' : 's'} in the last ${s.gap_days} days.` : `No missed check-ins in the last ${s.gap_days} days.`} The plug checks in every 30 seconds. Going quiet for more than two minutes counts as a miss.</p>
+      ${rows ? `<div class="list">${rows}</div>` : ''}`;
   }
 
   function scheduleSheet(d) {

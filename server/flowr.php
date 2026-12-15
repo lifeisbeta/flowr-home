@@ -16,6 +16,8 @@ const ONLINE_WINDOW_S = 180;      // plug polls every 30 s; three minutes of sil
 const POLL_SECONDS = 30;
 const HEATING_WATTS = 1.0;        // above this the Wallflower's heater is drawing current
 const MAX_HEAT_PER_REPORT = 900;  // a report never claims more than 15 minutes
+const GAP_S = 120;                // four missed polls in a row = a missed check-in worth logging
+const GAP_DAYS = 7;               // how far back the app shows missed check-ins
 
 function hhmm_to_min(string $hhmm): int {
     if (!preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $hhmm, $m)) return 0;
@@ -70,6 +72,10 @@ function diffuser_view(array $d): array {
     $remaining = max(0.0, $bulbSeconds - (int)$d['heat_seconds']);
     $daysLeft = ($sinceRefill >= 2 && $avgPerDay >= 600) ? (int)floor($remaining / $avgPerDay) : null; // a day of data and 10+ min/day before guessing
 
+    $g = db()->prepare('SELECT COUNT(*) FROM plug_gaps WHERE diffuser_id = ? AND ended_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . GAP_DAYS . ' DAY)');
+    $g->execute([(int)$d['id']]);
+    $gaps = $g->fetchColumn();
+
     $seen = $d['last_seen_at'] ? strtotime($d['last_seen_at'] . ' UTC') : null;
     $online = $seen !== null && (time() - $seen) <= ONLINE_WINDOW_S;
     $heating = $online && (bool)$d['last_output'] && (float)$d['last_apower'] >= HEATING_WATTS;
@@ -96,10 +102,38 @@ function diffuser_view(array $d): array {
         'online' => $online,
         'never_seen' => $seen === null,
         'last_seen_at' => $d['last_seen_at'],
+        'missed_7d' => (int)$gaps,
         'heating' => $heating,
         'watts' => $d['last_apower'] !== null ? (float)$d['last_apower'] : null,
         'history' => array_map(fn($r) => ['day' => $r['day'], 'hours' => round((int)$r['heat_seconds'] / 3600, 2)], $days),
     ];
+}
+
+// Any sign of life from the plug. If it had gone quiet for longer than GAP_S, log the stretch
+// before moving last_seen_at forward. INSERT IGNORE: the config read and the report can both
+// notice the same gap.
+function mark_seen(array $d): void {
+    $pdo = db();
+    if ($d['last_seen_at']) {
+        $quiet = time() - strtotime($d['last_seen_at'] . ' UTC');
+        if ($quiet > GAP_S) {
+            $pdo->prepare('INSERT IGNORE INTO plug_gaps (diffuser_id, started_at, ended_at, seconds) VALUES (?, ?, UTC_TIMESTAMP(), ?)')
+                ->execute([(int)$d['id'], $d['last_seen_at'], $quiet]);
+        }
+    }
+    $pdo->prepare('UPDATE diffusers SET last_seen_at = UTC_TIMESTAMP() WHERE id = ?')->execute([(int)$d['id']]);
+}
+
+// Missed check-ins in the last GAP_DAYS days, newest first.
+function plug_gaps(int $id): array {
+    $stmt = db()->prepare('SELECT started_at, ended_at, seconds, restarted FROM plug_gaps WHERE diffuser_id = ? AND ended_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . GAP_DAYS . ' DAY) ORDER BY ended_at DESC LIMIT 50');
+    $stmt->execute([$id]);
+    return array_map(fn($g) => [
+        'started_at' => $g['started_at'],
+        'ended_at' => $g['ended_at'],
+        'minutes' => (int)round((int)$g['seconds'] / 60),
+        'restarted' => $g['restarted'] === null ? null : (bool)$g['restarted'],
+    ], $stmt->fetchAll());
 }
 
 // The plug reports in. Returns nothing the plug needs except an ack; it reads config separately.
@@ -109,7 +143,14 @@ function record_report(array $d, array $r, string $ip): void {
     $apower = isset($r['apower']) && is_numeric($r['apower']) ? round((float)$r['apower'], 2) : null;
     $energy = isset($r['energy_wh']) && is_numeric($r['energy_wh']) ? round((float)$r['energy_wh'], 3) : null;
 
+    mark_seen($d);
     $pdo = db();
+    // The report carries the plug's uptime: if it booted after a recent gap began, the gap was a
+    // restart (power cut or crash); if not, the plug stayed up and lost its connection.
+    if (isset($r['up']) && is_numeric($r['up'])) {
+        $pdo->prepare('UPDATE plug_gaps SET restarted = (? < TIMESTAMPDIFF(SECOND, started_at, UTC_TIMESTAMP())) WHERE diffuser_id = ? AND restarted IS NULL AND ended_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 10 MINUTE)')
+            ->execute([(int)$r['up'], (int)$d['id']]);
+    }
     $pdo->beginTransaction();
     $pdo->prepare('UPDATE diffusers SET heat_seconds = heat_seconds + ?, last_seen_at = UTC_TIMESTAMP(), last_output = ?, last_apower = ?, last_energy_wh = ?, last_ip = ? WHERE id = ?')
         ->execute([$heat, $output, $apower, $energy, mb_substr($ip, 0, 45), (int)$d['id']]);
