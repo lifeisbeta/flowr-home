@@ -20,6 +20,18 @@ See it running: **https://flowr.kithold.com**
 | `tools/install-plug.sh` | Puts the plug script on a Shelly over your Wi-Fi |
 | `tools/mock-plug.mjs` | A pretend Shelly that runs the real plug script, so you can try everything without hardware |
 
+## Why the Shelly Plug US Gen4
+
+Most smart plugs can only switch on and off when their own app or cloud tells them to. Flowr needs more than that, and the Shelly Plug US Gen4 is the one plug we found that does all of it:
+
+- **It runs Flowr itself.** Shelly plugs can run small scripts. Flowr's script lives on the plug and runs your schedule and strength there, so your Wallflower keeps going if your Wi-Fi or the Flowr server goes down.
+- **It measures power.** The plug reports how many watts are flowing. That's how Flowr counts the minutes the heater actually ran (so "bulb left" is real, not a guess from the calendar), and how it can tell a plug with no Wallflower in it from one that's heating.
+- **No cloud account.** The plug has a local API, so the installer talks to it straight over your Wi-Fi, and the plug talks straight to your Flowr server. No Shelly account in the middle.
+- **Apple Home built in.** It speaks Matter, so you can add it to Apple Home by scanning the code on the plug, which also gets it on your Wi-Fi.
+- **Rated for the job.** It's UL listed and rated for 15 amps. A Wallflower draws a few watts.
+
+Other plugs may work later, but they'd need to run code and measure power to keep these features.
+
 ## Run it yourself
 
 You need PHP 8.2+, MySQL or MariaDB, and Node 20+ for the tools.
@@ -40,7 +52,7 @@ node tools/mock-plug.mjs http://localhost:8091/api/plug/<token> --speed 60
 curl localhost:8092/home/off          # pretend Apple Home turned it off
 ```
 
-For a real plug, join it to your Wi-Fi with the Shelly app, then from a computer on the same network:
+For a real plug, get it on your Wi-Fi (scan its code in the Home app, or use the Shelly app), then from a computer on the same network:
 
 ```bash
 ./tools/install-plug.sh <plug-ip> <token> https://your-flowr-server
