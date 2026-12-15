@@ -2,7 +2,7 @@
   "pluginAlias": "Flowr",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Each Flowr diffuser shows up in Apple Home as an air purifier. Fan speed is intensity (25, 50, 75, 100 = Low, Medium, High, Max), Auto follows your Flowr schedule, Manual ignores it, filter life is how much bulb is left, and resetting the filter marks a new bulb. Rename the tile to change the scent.",
+  "headerDisplay": "Each Flowr diffuser shows up in Apple Home as an air purifier. Fan speed is intensity (25, 50, 75, 100 = Low, Medium, High, Max), Auto follows your Flowr schedule, Manual ignores it, filter life is how much bulb is left, and resetting the filter marks a new bulb. Set the scent in the Flowr app.",
   "schema": {
     "type": "object",
     "properties": {

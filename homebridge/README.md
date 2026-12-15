@@ -10,7 +10,7 @@ Puts each of your Flowr diffusers in Apple Home as an air purifier, so the every
 | Bulb left | Filter life % |
 | Running low | Home's own "replace filter" alert |
 | Refilled | Reset Filter |
-| Scent name | Rename the tile |
+| Scent name | Set it in the Flowr app; name the tile however you like in Home |
 | Away | An Away switch, ready for scenes |
 
 Turning it off from Home or Siri pauses Flowr. Turning it back on picks up where it left off.
