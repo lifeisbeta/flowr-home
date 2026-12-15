@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1ea">
+  <title>Refill Recipes: Make Your Own Wallflower Bulbs · Flowr</title>
+  <meta name="description" content="Refill an empty Wallflower bulb with your own essential oil blends. A step-by-step guide, 12 tested-ratio recipes from Cigar Lounge to Christmas Tree, and what to buy.">
+  <meta property="og:title" content="Refill Recipes: Make Your Own Wallflower Bulbs">
+  <meta property="og:description" content="A refill guide and 12 essential oil blends sized for a 24 mL Wallflower bulb.">
+  <meta property="og:image" content="/img/hero.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .rec-hero { padding-bottom: 40px; }
+    .rec-hero h1 { font-size: clamp(40px, 5.5vw, 68px); }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+    .facts div { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; }
+    .facts b { display: block; font-family: var(--serif); font-weight: 500; font-size: 34px; line-height: 1.1; margin-bottom: 4px; }
+    .facts span { color: var(--muted); font-size: 15px; }
+    .steps.six { grid-template-columns: repeat(3, 1fr); }
+    .dont { margin-top: 28px; }
+    .dont ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
+    .dont li { margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 8px; }
+    .chip { font: 600 14px/1 var(--sans); padding: 11px 16px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+    .chip[aria-pressed="true"] { background: var(--plum); color: #fff; box-shadow: none; }
+    .family { margin-top: 44px; }
+    .family > h3 { font-size: 28px; margin-bottom: 4px; }
+    .family > p { color: var(--muted); margin-bottom: 0; }
+    .recipes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+    .recipe { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 26px 22px; display: flex; flex-direction: column; }
+    .recipe h4 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .recipe .vibe { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+    .recipe table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .recipe td { padding: 8px 0; border-top: 1px solid var(--line); }
+    .recipe td:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+    .recipe tr.total td { font-weight: 600; color: var(--ink); }
+    .recipe .tip { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+    .recipe .tip b { color: var(--plum); font-weight: 600; }
+    .shop { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 36px; }
+    .shop article { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+    .shop ul { list-style: none; padding: 0; margin: 14px 0 0; border-top: 1px solid var(--line); }
+    .shop li { padding: 11px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 16px; display: flex; justify-content: space-between; gap: 16px; }
+    .shop li b { color: var(--ink); font-weight: 600; }
+    .shop a { color: var(--plum); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .shop a:hover { text-decoration: underline; }
+    .shop a::after { content: " \2192"; }
+    .flowr-tip { background: var(--plum-deep); color: #f3e9ef; border-radius: 22px; padding: 30px 32px; margin-top: 36px; }
+    .flowr-tip h3 { color: #fff; }
+    .flowr-tip p { color: #d9c8d2; margin: 0 0 10px; }
+    .flowr-tip p:last-child { margin: 0; }
+    .flowr-tip a { color: #fff; }
+    .faq a { color: var(--plum); }
+    @media (max-width: 900px) {
+      .facts, .steps.six, .recipes, .shop { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="logo" href="/"><img src="/img/mark.png" alt="" width="34" height="40"><span>Flowr</span></a>
+      <nav>
+        <a href="/#how">How It Works</a>
+        <a href="/#features">Features</a>
+        <a href="/#home">Apple Home</a>
+        <a href="/#paths">Setup</a>
+        <a href="/recipes/" aria-current="page">Recipes</a>
+        <a href="/#open-source">Open Source</a>
+      </nav>
+      <a class="btn small" href="/app/">Open the App</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap rec-hero">
+      <p class="eyebrow">Refill Recipes</p>
+      <h1>Make Your Own Wallflower Bulbs.</h1>
+      <p class="lede">An empty bulb is a perfectly good bottle. Pop the wick, fill it with an unscented base and your own essential oil blend, and you get scents the store doesn't sell, with every ingredient on the label because you wrote it.</p>
+      <div class="facts">
+        <div><b>24 mL</b><span>What one Wallflower bulb holds. Fill to about 19 mL to leave room for the wick.</span></div>
+        <div><b>~75 drops</b><span>Of essential oil per bulb, about 20% of the mix. Every recipe below adds up to 75.</span></div>
+        <div><b>10 minutes</b><span>Of work per bulb, plus a day for the new mix to soak up the wick.</span></div>
+      </div>
+      <nav class="jump" aria-label="On this page">
+        <a href="#how">How to Refill</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#shop">What to Buy</a>
+        <a href="#questions">Questions</a>
+      </nav>
+    </section>
+
+    <section id="how" class="band">
+      <div class="wrap">
+        <p class="eyebrow">How to Refill</p>
+        <h2>Six Steps, One Pair of Pliers.</h2>
+        <ol class="steps six">
+          <li><span class="num">1</span><h3>Pull the Wick</h3><p>Grip the plastic collar around the wick with needle-nose pliers, or slide a small flat screwdriver under its edge, and work it straight up. Keep the wick and collar together.</p></li>
+          <li><span class="num">2</span><h3>Clean the Bulb</h3><p>Swirl a little rubbing alcohol inside to lift the old scent, pour it out and let the bulb dry completely. Leftover alcohol thins your mix.</p></li>
+          <li><span class="num">3</span><h3>Add the Oils</h3><p>Count your 75 drops of essential oil into the empty bulb first. A small pipette or the bottle's dropper cap is plenty accurate.</p></li>
+          <li><span class="num">4</span><h3>Top Up With Base</h3><p>Add about 15 mL of unscented diffuser base, to roughly 80% full. Don't fill to the top: the wick pushes the level up when it goes back in.</p></li>
+          <li><span class="num">5</span><h3>Reseat and Soak</h3><p>Press the wick and collar back in until they click, cap the bulb, give it a gentle swirl and stand it upright for 12 to 24 hours so the wick soaks through.</p></li>
+          <li><span class="num">6</span><h3>Tap Refilled</h3><p>Put it back on the plug and tap <b>Refilled</b> in Flowr with the recipe's name as the scent, so the bulb log shows how long your blend lasted.</p></li>
+        </ol>
+        <div class="callout dont">
+          <h3><span>Skip These</span>Shortcuts That Don't Work</h3>
+          <div>
+            <p>You'll see all three online. Each one ends in a weak, short-lived or clogged bulb.</p>
+            <ul>
+              <li><b>Water.</b> Oil and water don't mix. The oil floats on top and the wick drinks mostly water.</li>
+              <li><b>Cooking oil</b> (olive, sunflower, vegetable). Too thick to wick, and it goes rancid on a warm heater.</li>
+              <li><b>Rubbing alcohol or vodka as the base.</b> It evaporates off the heater in days and takes the scent with it.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recipes" class="wrap">
+      <p class="eyebrow">Recipes</p>
+      <h2>Twelve Blends to Start With.</h2>
+      <p class="lede">Each recipe is drops of essential oil for one bulb, and every one adds up to 75. Mix a test batch on a cotton ball first and smell it the next day: blends shift as they settle.</p>
+      <div class="chips" role="group" aria-label="Filter recipes">
+        <button class="chip" data-f="all" aria-pressed="true">All</button>
+        <button class="chip" data-f="mancave" aria-pressed="false">Man Cave</button>
+        <button class="chip" data-f="kitchen" aria-pressed="false">Kitchen</button>
+        <button class="chip" data-f="bedroom" aria-pressed="false">Bedroom</button>
+        <button class="chip" data-f="holiday" aria-pressed="false">Holiday</button>
+        <button class="chip" data-f="fresh" aria-pressed="false">Fresh</button>
+      </div>
+
+      <div class="family" data-family="mancave">
+        <h3>Man Cave</h3>
+        <p>Woods, spice and a little smoke. Cedarwood is in every one, so buy the big bottle.</p>
+        <div class="recipes">
+          <article class="recipe">
+            <h4>Cigar Lounge</h4>
+            <p class="vibe">Warm, spicy, woody</p>
+            <table>
+              <tr><td>Cedarwood</td><td>30</td></tr>
+              <tr><td>Sweet Orange</td><td>20</td></tr>
+              <tr><td>Clove Bud</td><td>10</td></tr>
+              <tr><td>Black Pepper</td><td>10</td></tr>
+              <tr><td>Vetiver</td><td>5</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+          <article class="recipe">
+            <h4>Cabin Fire</h4>
+            <p class="vibe">Smoky, evergreen</p>
+            <table>
+              <tr><td>Fir Needle</td><td>25</td></tr>
+              <tr><td>Cedarwood</td><td>25</td></tr>
+              <tr><td>Frankincense</td><td>13</td></tr>
+              <tr><td>Black Pepper</td><td>10</td></tr>
+              <tr><td>Birch Tar</td><td>2</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+            <p class="tip"><b>Go easy:</b> birch tar is the campfire. Two drops is plenty, and the blend still works without it.</p>
+          </article>
+          <article class="recipe">
+            <h4>Bourbon Barrel</h4>
+            <p class="vibe">Sweet, spiced, oaky</p>
+            <table>
+              <tr><td>Cedarwood</td><td>25</td></tr>
+              <tr><td>Sweet Orange</td><td>25</td></tr>
+              <tr><td>Cardamom</td><td>10</td></tr>
+              <tr><td>Clove Bud</td><td>8</td></tr>
+              <tr><td>Benzoin</td><td>7</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+            <p class="tip"><b>Swap:</b> benzoin is thick and slowly clogs wicks. Cognac essential oil is a thinner stand-in with a boozier edge.</p>
+          </article>
+          <article class="recipe">
+            <h4>Barbershop</h4>
+            <p class="vibe">Clean, fresh, classic</p>
+            <table>
+              <tr><td>Bergamot</td><td>25</td></tr>
+              <tr><td>Lavender</td><td>20</td></tr>
+              <tr><td>Cedarwood</td><td>15</td></tr>
+              <tr><td>Rosemary</td><td>8</td></tr>
+              <tr><td>Vetiver</td><td>7</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+          <article class="recipe">
+            <h4>Workshop</h4>
+            <p class="vibe">Dry, woody, bright</p>
+            <table>
+              <tr><td>Cedarwood</td><td>35</td></tr>
+              <tr><td>Bergamot</td><td>20</td></tr>
+              <tr><td>Black Pepper</td><td>12</td></tr>
+              <tr><td>Frankincense</td><td>8</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+        </div>
+      </div>
+
+      <div class="family" data-family="kitchen">
+        <h3>Kitchen</h3>
+        <p>Bright and clean, to cover last night's dinner without smelling like a candle shop.</p>
+        <div class="recipes">
+          <article class="recipe">
+            <h4>Fresh Kitchen</h4>
+            <p class="vibe">Lemon, herbs, a little mint</p>
+            <table>
+              <tr><td>Lemon</td><td>30</td></tr>
+              <tr><td>Sweet Orange</td><td>20</td></tr>
+              <tr><td>Rosemary</td><td>15</td></tr>
+              <tr><td>Spearmint</td><td>10</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+          <article class="recipe">
+            <h4>Citrus Grove</h4>
+            <p class="vibe">Juicy, sunny, simple</p>
+            <table>
+              <tr><td>Sweet Orange</td><td>35</td></tr>
+              <tr><td>Pink Grapefruit</td><td>25</td></tr>
+              <tr><td>Bergamot</td><td>15</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+            <p class="tip"><b>Fades fast:</b> citrus is light and burns off first. Run it on High, or swap 10 drops of orange for cedarwood to anchor it.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="family" data-family="bedroom">
+        <h3>Bedroom</h3>
+        <p>Soft and low. Put these on a Flowr schedule that ends before you fall asleep.</p>
+        <div class="recipes">
+          <article class="recipe">
+            <h4>Wind Down</h4>
+            <p class="vibe">Lavender over soft woods</p>
+            <table>
+              <tr><td>Lavender</td><td>40</td></tr>
+              <tr><td>Cedarwood</td><td>20</td></tr>
+              <tr><td>Frankincense</td><td>15</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+          <article class="recipe">
+            <h4>Sunday Morning</h4>
+            <p class="vibe">Light, citrusy, a little earthy</p>
+            <table>
+              <tr><td>Bergamot</td><td>30</td></tr>
+              <tr><td>Lavender</td><td>25</td></tr>
+              <tr><td>Sweet Orange</td><td>15</td></tr>
+              <tr><td>Vetiver</td><td>5</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+        </div>
+      </div>
+
+      <div class="family" data-family="holiday">
+        <h3>Holiday</h3>
+        <p>For when the real tree is fake and nobody's baking.</p>
+        <div class="recipes">
+          <article class="recipe">
+            <h4>Simmer Pot</h4>
+            <p class="vibe">Orange peel and warm spice</p>
+            <table>
+              <tr><td>Sweet Orange</td><td>35</td></tr>
+              <tr><td>Cinnamon Leaf</td><td>12</td></tr>
+              <tr><td>Clove Bud</td><td>10</td></tr>
+              <tr><td>Cardamom</td><td>10</td></tr>
+              <tr><td>Fir Needle</td><td>8</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+            <p class="tip"><b>Leaf, not bark:</b> cinnamon bark oil is far harsher. Buy cinnamon leaf.</p>
+          </article>
+          <article class="recipe">
+            <h4>Christmas Tree</h4>
+            <p class="vibe">Fresh-cut fir</p>
+            <table>
+              <tr><td>Fir Needle</td><td>40</td></tr>
+              <tr><td>Cedarwood</td><td>20</td></tr>
+              <tr><td>Sweet Orange</td><td>10</td></tr>
+              <tr><td>Frankincense</td><td>5</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+          </article>
+        </div>
+      </div>
+
+      <div class="family" data-family="fresh">
+        <h3>Fresh</h3>
+        <p>Bathrooms, laundry rooms and anywhere that needs to smell like it was just cleaned.</p>
+        <div class="recipes">
+          <article class="recipe">
+            <h4>Spa Day</h4>
+            <p class="vibe">Eucalyptus and mint</p>
+            <table>
+              <tr><td>Eucalyptus</td><td>30</td></tr>
+              <tr><td>Spearmint</td><td>20</td></tr>
+              <tr><td>Lavender</td><td>15</td></tr>
+              <tr><td>Cedarwood</td><td>10</td></tr>
+              <tr class="total"><td>Total</td><td>75 drops</td></tr>
+            </table>
+            <p class="tip"><b>Pets:</b> eucalyptus and mint are two of the worst for cats. Keep this one out of their rooms.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="flowr-tip">
+        <h3>Running a Homemade Bulb in Flowr</h3>
+        <p><b>Start on Medium.</b> Essential oils are lighter than the fragrance oils in a store bulb, so a blend that seems faint on Low may be right on Medium (15 minutes on, 15 off) or High.</p>
+        <p><b>The bulb estimate is a guess at first.</b> Flowr counts heating time, and your mix won't evaporate at exactly the rate of a store bulb. Tap Refilled with the recipe name each time, and the bulb log shows how long your blend really lasts.</p>
+        <p><b>Coming to the app:</b> pick a recipe when you tap Refilled, instead of typing the name.</p>
+      </div>
+    </section>
+
+    <section id="shop" class="band">
+      <div class="wrap">
+        <p class="eyebrow">What to Buy</p>
+        <h2>One Base, a Few Oils, Spare Wicks.</h2>
+        <p class="lede">Start with the oils for one or two recipes you like, not all of them. A 10 mL bottle is about 200 drops, which covers a lot of bulbs at 5 to 30 drops a recipe.</p>
+        <div class="shop">
+          <article>
+            <h3>The Basics</h3>
+            <ul>
+              <li><span><b>Unscented diffuser base</b> or fragrance-grade dipropylene glycol. Store bulbs use the same kind of solvent.</span><a href="https://www.amazon.com/s?k=unscented+reed+diffuser+base&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Replacement wicks</b>, for when a wick clogs and the scent fades on a full bulb. Measure your old wick and match the diameter.</span><a href="https://www.amazon.com/s?k=wallflower+replacement+wicks&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Glass pipettes</b> for counting drops of the thick oils.</span><a href="https://www.amazon.com/s?k=glass+pipettes+essential+oils&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Needle-nose pliers</b> to pull the wick.</span><a href="https://www.amazon.com/s?k=needle+nose+pliers&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+            </ul>
+          </article>
+          <article>
+            <h3>The Oils That Do the Most</h3>
+            <ul>
+              <li><span><b>Cedarwood</b> (Atlas or Virginian). In 8 of the 12 recipes. Get 30 mL.</span><a href="https://www.amazon.com/s?k=cedarwood+essential+oil+30ml&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Sweet Orange.</b> In 7 recipes, and the cheapest oil there is.</span><a href="https://www.amazon.com/s?k=sweet+orange+essential+oil&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Lavender.</b> In 4 recipes.</span><a href="https://www.amazon.com/s?k=lavender+essential+oil&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Bergamot.</b> In 4 recipes.</span><a href="https://www.amazon.com/s?k=bergamot+essential+oil&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Frankincense.</b> In 4 recipes. Serrata costs about half what Carterii does and works fine here.</span><a href="https://www.amazon.com/s?k=frankincense+essential+oil&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+              <li><span><b>Black Pepper, Clove Bud, Vetiver, Fir Needle.</b> The spice and woods behind the Man Cave and Holiday blends.</span><a href="https://www.amazon.com/s?k=black+pepper+essential+oil&amp;tag=flowrgear-20" target="_blank" rel="sponsored noopener">Amazon</a></li>
+            </ul>
+          </article>
+        </div>
+        <p class="fine">On Amazon, look for listings shipped and sold by the oil brand or by Amazon. Diluted and fake essential oils from third-party sellers are common.</p>
+      </div>
+    </section>
+
+    <section id="questions" class="wrap faq">
+      <h2>Questions</h2>
+      <details><summary>Is it cheaper than buying bulbs?</summary><p>Sometimes. A homemade bulb costs about $3 to $7 in oil and base, depending on the recipe. That beats a full-price bulb but not always a sale. The real reasons to make your own are scents you can't buy, knowing what's in it, and reusing the bulbs you already have.</p></details>
+      <details><summary>Can I use fragrance oils instead of essential oils?</summary><p>Yes, the same way: about 20% fragrance oil, the rest base. Fragrance oils smell stronger, cost less and can do scents essential oils can't, like leather, tobacco or bourbon. Use ones sold for diffusers.</p></details>
+      <details><summary>Are essential oils safe around pets?</summary><p>Many aren't, especially for cats. Citrus, clove, cinnamon, fir and pine, eucalyptus, mint, tea tree and birch are on the usual problem lists. Keep homemade bulbs out of rooms where pets spend their time, and ask your vet if you're unsure.</p></details>
+      <details><summary>Why does my bulb smell weak when it's still full?</summary><p>The wick is probably clogged. Thick oils like vetiver, benzoin and birch tar slowly fill it up. Swap in a new wick and keep those oils to the small amounts in the recipes.</p></details>
+      <details><summary>Can I make these into candles?</summary><p>The blends work, but candles use far more oil: about 300 drops for one 8 oz soy candle. That's a whole 10 mL bottle for one candle, so most candle makers use fragrance oils instead.</p></details>
+      <details><summary>Is refilling a Wallflower bulb safe?</summary><p>People do it all the time, but it's not something Bath &amp; Body Works makes or supports, and you're on your own. Use a proper diffuser base, never overfill, wipe any drips off the bulb and plug, keep the plug upright, and don't use a bulb that's cracked. See the <a href="/terms/">Terms</a>.</p></details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="logo"><img src="/img/mark.png" alt="" width="34" height="40"><span>Flowr</span></div>
+      <p>An independent project, provided as is with no warranty. Use at your own risk. Not affiliated with or endorsed by Bath &amp; Body Works or Shelly. Wallflowers is a trademark of Bath &amp; Body Works. As an Amazon Associate, Flowr earns from qualifying purchases. <a href="/recipes/">Refill Recipes</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="https://github.com/lifeisbeta/flowr-home">Source on GitHub</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.chip');
+      var fams = document.querySelectorAll('.family');
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          var f = c.getAttribute('data-f');
+          chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+          fams.forEach(function (el) { el.hidden = f !== 'all' && el.getAttribute('data-family') !== f; });
+        });
+      });
+    })();
+  </script>
+<script>(function(){var a=document.querySelector('.nav nav [aria-current]'),n=a&&a.parentNode;if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2;})();</script>
+</body>
+</html>
