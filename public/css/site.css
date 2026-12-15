@@ -160,6 +160,6 @@ p { margin: 0 0 1em; }
 /* Amazon links for the one thing you buy */
 .gear-note { margin-top: 18px; font-size: 15px; color: var(--muted); }
 .gear-note a, .specs a, .faq a { color: var(--plum); }
-.steps .buy { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--plum); text-decoration: none; }
-.steps .buy::after { content: " \2192"; }
-.steps .buy:hover { text-decoration: underline; }
+.steps .buy, .paths .buy { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--plum); text-decoration: none; }
+.steps .buy::after, .paths .buy::after { content: " \2192"; }
+.steps .buy:hover, .paths .buy:hover { text-decoration: underline; }
