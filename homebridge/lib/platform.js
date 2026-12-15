@@ -32,7 +32,12 @@ export class FlowrPlatform {
     api.on('shutdown', () => clearInterval(this.timer));
   }
 
+  // Homebridge saves accessory.context across restarts, so a restored accessory still says
+  // wired = true even though none of its handlers exist in this process. Wire it again now,
+  // before the bridge publishes it, or every control from Home goes nowhere after a restart.
   configureAccessory(accessory) {
+    accessory.context.wired = false;
+    if (accessory.context.id) this.wire(accessory);
     this.cached.set(accessory.UUID, accessory);
   }
 
