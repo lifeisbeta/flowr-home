@@ -100,3 +100,45 @@ test('a restored accessory keeps one Bulb and one Away service', async () => {
   assert.equal(acc.services.filter((s) => s.UUID === Service.Switch.UUID).length, 1);
   assert.equal(acc.getService(Service.AirPurifier).linkedServices.length, 2);
 });
+
+// Home sends Target = Auto together with Active = 1 when an air purifier is turned on (seen in
+// the Homebridge log 2026-12-19). Auto is Flowr's schedule: a turn-on must not switch it on, and
+// the write must still be accepted (a refused write makes the tapping device show No Response).
+test('turning on from Home (Active + Auto) does not switch the schedule on', async () => {
+  const { api, platform, calls } = boot();
+  await platform.poll();
+  const acc = [...platform.cached.values()][0];
+  const { Service, Characteristic } = api.hap;
+  const purifier = acc.getService(Service.AirPurifier);
+
+  await Promise.all([
+    purifier.getCharacteristic(Characteristic.TargetAirPurifierState).handleSetRequest(1),
+    purifier.getCharacteristic(Characteristic.Active).handleSetRequest(1),
+  ]);
+  await sleep(700);
+  assert.deepEqual(calls.filter((c) => c[0] !== 'error'), [['PATCH', '/2', { enabled: true }]]);
+  assert.equal(purifier.getCharacteristic(Characteristic.TargetAirPurifierState).value,
+    Characteristic.TargetAirPurifierState.MANUAL, 'the tile goes back to Manual');
+  assert.equal(purifier.getCharacteristic(Characteristic.Active).value, 1);
+
+  // Once it is on, picking Auto is a real request for the schedule.
+  await homeSets(api, acc, 'AirPurifier', 'TargetAirPurifierState', 1);
+  assert.deepEqual(calls.at(-1), ['PATCH', '/2', { schedule: { enabled: true } }]);
+  assert.equal(purifier.getCharacteristic(Characteristic.TargetAirPurifierState).value,
+    Characteristic.TargetAirPurifierState.AUTO);
+  assert.deepEqual(calls.filter((c) => c[0] === 'error'), []);
+});
+
+test('turning on with Manual from Home still turns the schedule off', async () => {
+  const { api, platform, calls } = boot();
+  await platform.poll();
+  const acc = [...platform.cached.values()][0];
+  const { Service, Characteristic } = api.hap;
+  const purifier = acc.getService(Service.AirPurifier);
+  await Promise.all([
+    purifier.getCharacteristic(Characteristic.TargetAirPurifierState).handleSetRequest(0),
+    purifier.getCharacteristic(Characteristic.Active).handleSetRequest(1),
+  ]);
+  await sleep(700);
+  assert.deepEqual(calls.filter((c) => c[0] !== 'error'), [['PATCH', '/2', { schedule: { enabled: false }, enabled: true }]]);
+});

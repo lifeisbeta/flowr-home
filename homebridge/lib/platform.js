@@ -184,12 +184,23 @@ export class FlowrPlatform {
 
   // Home fires Active and RotationSpeed together and the slider fires many values: collect them
   // for a moment and send one PATCH.
+  //
+  // Turning an air purifier on from Home sends Target = Auto together with Active = 1 (proven
+  // 2026-12-19 from the Homebridge log). Auto is Flowr's schedule, so a plain turn-on must not
+  // switch the schedule on. The write is still ACCEPTED (refusing it makes the tapping device
+  // show No Response); it is just dropped, and the sync after the PATCH puts the tile back on
+  // Manual. Picking Auto while the diffuser is already on still turns the schedule on.
   queue(acc, change) {
     const id = acc.context.id;
+    this.log.debug(`${acc.context.name}: Home set ${JSON.stringify(change)}`);
     const prev = this.pending.get(id);
     if (prev) clearTimeout(prev.t);
     const merged = { ...(prev?.change || {}), ...change };
     if (change.enabled === false) delete merged.intensity;
+    if (merged.enabled === true && merged.schedule?.enabled === true && !this.state.get(id)?.enabled) {
+      delete merged.schedule;
+      this.log.debug(`${acc.context.name}: turned on from Home, Auto ignored (schedule unchanged)`);
+    }
     const t = setTimeout(async () => {
       try {
         const { diffuser } = await this.request(`/${id}`, { method: 'PATCH', body: JSON.stringify(merged) });

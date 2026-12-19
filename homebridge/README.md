@@ -6,7 +6,7 @@ Puts each of your Flowr diffusers in Apple Home as an air purifier, so the every
 |---|---|
 | Power | On / Off, and Siri |
 | Low, Medium, High, Max | Fan speed 25, 50, 75, 100% |
-| Follow my schedule | Auto mode (Manual ignores it) |
+| Follow my schedule | Auto mode while it is on (Manual ignores it). Turning it on from Home never switches the schedule on by itself |
 | Bulb left | Filter life % |
 | Running low | Home's own "replace filter" alert |
 | Refilled | Reset Filter |
@@ -28,7 +28,7 @@ The plugin isn't on npm yet, so install it from the GitHub release.
 1. In the Homebridge UI, open **Terminal** and run:
 
    ```bash
-   npm install --save https://github.com/lifeisbeta/flowr-home/releases/download/homebridge-flowr-v0.1.1/homebridge-flowr-0.1.1.tgz
+   npm install --save https://github.com/lifeisbeta/flowr-home/releases/download/homebridge-flowr-v0.1.2/homebridge-flowr-0.1.2.tgz
    ```
 
 2. Open **Plugins**, find **Flowr** and open its settings. Paste your Bridge Token and click **Save**.
