@@ -129,16 +129,33 @@ test('turning on from Home (Active + Auto) does not switch the schedule on', asy
   assert.deepEqual(calls.filter((c) => c[0] === 'error'), []);
 });
 
-test('turning on with Manual from Home still turns the schedule off', async () => {
+// A forgotten Manual turn-on used to wipe the schedule, so the Wallflower ran all night.
+test('Manual from Home never turns the schedule off', async () => {
   const { api, platform, calls } = boot();
+  platform.request = ((orig) => async (p = '', init = {}) => {
+    const r = await orig(p, init);
+    if (r.diffusers) r.diffusers.forEach((d) => { d.schedule = { enabled: true }; });
+    if (r.diffuser) r.diffuser.schedule = { enabled: true };
+    return r;
+  })(platform.request);
   await platform.poll();
   const acc = [...platform.cached.values()][0];
   const { Service, Characteristic } = api.hap;
   const purifier = acc.getService(Service.AirPurifier);
+  const target = () => purifier.getCharacteristic(Characteristic.TargetAirPurifierState).value;
+  assert.equal(target(), Characteristic.TargetAirPurifierState.AUTO);
+
+  // Turned on with Manual (what Mac Home sends): on, schedule untouched, tile back on Auto.
   await Promise.all([
     purifier.getCharacteristic(Characteristic.TargetAirPurifierState).handleSetRequest(0),
     purifier.getCharacteristic(Characteristic.Active).handleSetRequest(1),
   ]);
   await sleep(700);
-  assert.deepEqual(calls.filter((c) => c[0] !== 'error'), [['PATCH', '/2', { schedule: { enabled: false }, enabled: true }]]);
+  assert.deepEqual(calls.filter((c) => c[0] !== 'error'), [['PATCH', '/2', { enabled: true }]]);
+
+  // Manual on its own while it runs: accepted, nothing sent, tile shows Auto again.
+  await homeSets(api, acc, 'AirPurifier', 'TargetAirPurifierState', 0);
+  assert.equal(calls.filter((c) => c[0] !== 'error').length, 1);
+  assert.equal(target(), Characteristic.TargetAirPurifierState.AUTO);
+  assert.deepEqual(calls.filter((c) => c[0] === 'error'), []);
 });

@@ -4,7 +4,7 @@ export const PLATFORM_NAME = 'Flowr';
 export const PLUGIN_NAME = 'homebridge-flowr';
 
 // One accessory per Flowr diffuser:
-//   AirPurifier       Active = power, RotationSpeed = intensity, Target Auto/Manual = schedule on/off,
+//   AirPurifier       Active = power, RotationSpeed = intensity, Target Auto = schedule on (Manual and turn-ons never change it),
 //                     Current state = Heating (purifying) / Resting (idle) / Off (inactive)
 //   FilterMaintenance filter life = bulb left, change indication = low bulb, reset = new bulb
 //   Switch "Away"     pause everything without touching the other settings
@@ -185,11 +185,14 @@ export class FlowrPlatform {
   // Home fires Active and RotationSpeed together and the slider fires many values: collect them
   // for a moment and send one PATCH.
   //
-  // Turning an air purifier on from Home sends Target = Auto together with Active = 1 (proven
-  // 2026-12-19 from the Homebridge log). Auto is Flowr's schedule, so a plain turn-on must not
-  // switch the schedule on. The write is still ACCEPTED (refusing it makes the tapping device
-  // show No Response); it is just dropped, and the sync after the PATCH puts the tile back on
-  // Manual. Picking Auto while the diffuser is already on still turns the schedule on.
+  // Home's Auto / Manual never switches Flowr's schedule OFF, and a turn-on never switches it ON:
+  //  - Turning an air purifier on from Home sends Target together with Active = 1 (proven
+  //    2026-12-19 from the Homebridge log): Auto with Auto, Manual with Manual. A forgotten
+  //    Manual turn-on used to wipe the schedule, so the Wallflower then ran all night.
+  //  - So Manual is always dropped, and Auto is dropped when it arrives with a turn-on.
+  //    Picking Auto while the diffuser is already on still turns the schedule on.
+  // Dropped writes are still ACCEPTED (refusing one makes the tapping device show No Response);
+  // the sync afterwards puts the tile back on the real mode. Turn the schedule off in the Flowr app.
   queue(acc, change) {
     const id = acc.context.id;
     this.log.debug(`${acc.context.name}: Home set ${JSON.stringify(change)}`);
@@ -197,12 +200,21 @@ export class FlowrPlatform {
     if (prev) clearTimeout(prev.t);
     const merged = { ...(prev?.change || {}), ...change };
     if (change.enabled === false) delete merged.intensity;
-    if (merged.enabled === true && merged.schedule?.enabled === true && !this.state.get(id)?.enabled) {
+    if (merged.schedule?.enabled === false) {
+      delete merged.schedule;
+      this.log.debug(`${acc.context.name}: Manual from Home ignored (the schedule is changed in the Flowr app)`);
+    } else if (merged.enabled === true && merged.schedule?.enabled === true && !this.state.get(id)?.enabled) {
       delete merged.schedule;
       this.log.debug(`${acc.context.name}: turned on from Home, Auto ignored (schedule unchanged)`);
     }
     const t = setTimeout(async () => {
       try {
+        if (!Object.keys(merged).length) { // nothing left to send: just show the real state again
+          this.pending.delete(id);
+          const d = this.state.get(id);
+          if (d) this.sync(d);
+          return;
+        }
         const { diffuser } = await this.request(`/${id}`, { method: 'PATCH', body: JSON.stringify(merged) });
         this.state.set(id, diffuser);
         this.pending.delete(id);
