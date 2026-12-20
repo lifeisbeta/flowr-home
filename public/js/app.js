@@ -142,9 +142,11 @@
           <div class="bar-axis"><span>${shortDay(hist[0].day)}</span><span>Today</span></div>
           <div class="section-label">Bulbs</div>
           <div class="list">
-            <div class="list-row"><div><div>${d.scent ? esc(d.scent) : 'Current bulb'}</div><div class="row-sub">In since ${esc(longDate(d.refilled_at))}</div></div><span class="row-val">${d.heat_hours} h so far</span></div>
-            ${refills ? refills.map((x) => `<div class="list-row"><div><div>${x.scent ? esc(x.scent) : 'Unnamed bulb'}</div><div class="row-sub">Replaced ${esc(longDate(x.at))}</div></div><span class="row-val">${x.hours} h</span></div>`).join('') : '<div class="list-row muted">Loading...</div>'}
+            <div class="list-row"><div><div>${d.scent ? esc(d.scent) : 'Current bulb'}</div><div class="row-sub">In since ${esc(longDate(d.refilled_at))}</div><div class="row-sub">${esc(mixText(d.mix))}${d.ran_dry_hours !== null ? `. Ran dry at ${d.ran_dry_hours} h` : ''}</div></div><span class="row-val">${d.heat_hours} h so far</span></div>
+            ${refills ? refills.map((x) => `<div class="list-row"><div><div>${x.scent ? esc(x.scent) : 'Unnamed bulb'}</div><div class="row-sub">Replaced ${esc(longDate(x.at))}${x.ran_dry_hours !== null ? `, ran dry at ${x.ran_dry_hours} h` : ''}</div>${x.mix && Object.keys(x.mix).some((k) => k !== 'before') ? `<div class="row-sub">${esc(mixText(x.mix))}</div>` : ''}</div><span class="row-val">${x.hours} h</span></div>`).join('') : '<div class="list-row muted">Loading...</div>'}
           </div>
+          ${d.ran_dry_at ? '' : `<button class="btn block" data-act="ran-dry" data-id="${d.id}">It Ran Dry</button>
+          <p class="hint">Tap when this bulb runs out, then refill. Its real heating hours, split by strength, show how strength affects bulb life.</p>`}
         </section>`;
     }).join('');
   }
@@ -267,6 +269,14 @@
           <button class="btn" data-act="settings">Settings</button>
         </div>
       </section>`;
+  }
+
+  // Heating hours per strength for one bulb: "Max 3.2 h, Medium 1.0 h, before logging 6.1 h".
+  const MIX_ORDER = ['max', 'high', 'medium', 'low', 'unknown', 'before'];
+  const MIX_LABEL = { max: 'Max', high: 'High', medium: 'Medium', low: 'Low', unknown: 'unknown strength', before: 'before logging' };
+  function mixText(mix) {
+    const parts = MIX_ORDER.filter((k) => mix && mix[k]).map((k) => `${MIX_LABEL[k]} ${mix[k].toFixed(1)} h`);
+    return parts.length ? parts.join(', ') : 'No heating logged yet';
   }
 
   function lastDays(history, n) {
@@ -552,6 +562,11 @@
       if (act === 'intensity') await patch(id, { intensity: el.dataset.val });
       if (act === 'schedule') scheduleSheet(d);
       if (act === 'refill') refillSheet(d);
+      if (act === 'ran-dry') {
+        if (!confirm(`Mark ${d.scent || 'this bulb'} as run dry at ${d.heat_hours} heating hours?`)) return;
+        const r = await api(`/diffusers/${id}/ran-dry`, { method: 'POST' });
+        upsert(r.diffuser); render(); toast('Logged. Refill it when you are ready.');
+      }
       if (act === 'settings') settingsSheet(d);
       if (act === 'plug') setupSheet(d.id);
     } catch (err) { toast(err.message); }

@@ -16,6 +16,7 @@ const ONLINE_WINDOW_S = 180;      // plug polls every 30 s; three minutes of sil
 const POLL_SECONDS = 30;
 const HEATING_WATTS = 1.0;        // above this the Wallflower's heater is drawing current
 const MAX_HEAT_PER_REPORT = 900;  // a report never claims more than 15 minutes
+const LOG_STEP_S = 180;           // heat in one report above this can't be pinned on one strength
 const GAP_S = 120;                // four missed polls in a row = a missed check-in worth logging
 const GAP_DAYS = 7;               // how far back the app shows missed check-ins
 
@@ -99,6 +100,9 @@ function diffuser_view(array $d): array {
         'heat_hours' => round((int)$d['heat_seconds'] / 3600, 1),
         'days_left' => $daysLeft,
         'refilled_at' => $d['refilled_at'],
+        'ran_dry_at' => $d['ran_dry_at'],
+        'ran_dry_hours' => $d['ran_dry_heat_seconds'] !== null ? round((int)$d['ran_dry_heat_seconds'] / 3600, 1) : null,
+        'mix' => bulb_mix((int)$d['id'], $d['refilled_at'], (int)$d['heat_seconds']),
         'online' => $online,
         'never_seen' => $seen === null,
         'last_seen_at' => $d['last_seen_at'],
@@ -157,6 +161,11 @@ function record_report(array $d, array $r, string $ip): void {
     if ($heat > 0) {
         $pdo->prepare('INSERT INTO heat_days (diffuser_id, day, heat_seconds) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE heat_seconds = heat_seconds + VALUES(heat_seconds)')
             ->execute([(int)$d['id'], local_day($d['timezone']), $heat]);
+        // Intensity log. A normal report covers about a minute at the strength set now; a big one
+        // (the plug was offline and caught up) may span a change of strength, so it isn't guessed.
+        $bucket = $heat <= LOG_STEP_S && isset(INTENSITIES[$d['intensity']]) ? $d['intensity'] : 'unknown';
+        $pdo->prepare('INSERT INTO bulb_heat (diffuser_id, bulb_started_at, intensity, heat_seconds) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE heat_seconds = heat_seconds + VALUES(heat_seconds)')
+            ->execute([(int)$d['id'], $d['refilled_at'], $bucket, $heat]);
     }
     // Apple Home or Siri flipped the outlet. Off pauses Flowr; on resumes it.
     $ext = $r['ext'] ?? null;
@@ -205,9 +214,30 @@ function update_diffuser(array $d, array $b): void {
 function refill_diffuser(array $d, ?string $scent, ?int $userId): void {
     $pdo = db();
     $pdo->beginTransaction();
-    $pdo->prepare('INSERT INTO refills (diffuser_id, scent, heat_seconds_used, created_by) VALUES (?, ?, ?, ?)')
-        ->execute([(int)$d['id'], $d['scent'], (int)$d['heat_seconds'], $userId]);
-    $pdo->prepare('UPDATE diffusers SET heat_seconds = 0, refilled_at = UTC_TIMESTAMP(), scent = ? WHERE id = ?')
+    $pdo->prepare('INSERT INTO refills (diffuser_id, scent, heat_seconds_used, bulb_started_at, ran_dry_at, ran_dry_heat_seconds, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        ->execute([(int)$d['id'], $d['scent'], (int)$d['heat_seconds'], $d['refilled_at'], $d['ran_dry_at'], $d['ran_dry_heat_seconds'], $userId]);
+    // refilled_at names the next bulb in bulb_heat, so it must not repeat inside one second.
+    $pdo->prepare('UPDATE diffusers SET heat_seconds = 0, refilled_at = GREATEST(UTC_TIMESTAMP(), refilled_at + INTERVAL 1 SECOND), ran_dry_at = NULL, ran_dry_heat_seconds = NULL, scent = ? WHERE id = ?')
         ->execute([$scent ?? $d['scent'], (int)$d['id']]);
     $pdo->commit();
+}
+
+// "It Ran Dry": the current bulb actually ran out. Its heating seconds now are the real bulb life.
+function mark_ran_dry(array $d): void {
+    db()->prepare('UPDATE diffusers SET ran_dry_at = UTC_TIMESTAMP(), ran_dry_heat_seconds = heat_seconds WHERE id = ? AND ran_dry_at IS NULL')
+        ->execute([(int)$d['id']]);
+}
+
+// Heating hours at each strength for one bulb. Heat from before the log existed (or not logged)
+// shows as 'before' so the parts always add up to the bulb's total.
+function bulb_mix(int $id, ?string $startedAt, int $totalSeconds): array {
+    $out = [];
+    if ($startedAt) {
+        $stmt = db()->prepare('SELECT intensity, heat_seconds FROM bulb_heat WHERE diffuser_id = ? AND bulb_started_at = ?');
+        $stmt->execute([$id, $startedAt]);
+        foreach ($stmt->fetchAll() as $r) $out[$r['intensity']] = round((int)$r['heat_seconds'] / 3600, 2);
+    }
+    $before = $totalSeconds - (int)round(array_sum($out) * 3600);
+    if ($before > 60) $out['before'] = round($before / 3600, 2);
+    return $out;
 }

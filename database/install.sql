@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS diffusers (
   -- reported
   heat_seconds INT UNSIGNED NOT NULL DEFAULT 0,    -- heating seconds since the last refill
   refilled_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ran_dry_at DATETIME NULL,                        -- "It Ran Dry" tapped for the current bulb
+  ran_dry_heat_seconds INT UNSIGNED NULL,          -- its heating seconds at that moment
   last_seen_at DATETIME NULL,
   last_output TINYINT(1) NULL,
   last_apower DECIMAL(7,2) NULL,
@@ -86,7 +88,21 @@ CREATE TABLE IF NOT EXISTS refills (
   diffuser_id INT UNSIGNED NOT NULL,
   scent VARCHAR(80) NOT NULL DEFAULT '',
   heat_seconds_used INT UNSIGNED NOT NULL DEFAULT 0, -- how long the previous bulb ran
+  bulb_started_at DATETIME NULL,                     -- when that bulb went in (its bulb_heat rows)
+  ran_dry_at DATETIME NULL,
+  ran_dry_heat_seconds INT UNSIGNED NULL,
   created_by INT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_refills_diffuser FOREIGN KEY (diffuser_id) REFERENCES diffusers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Intensity log: heating seconds at each strength, per bulb (bulb = diffuser's refilled_at).
+-- 'unknown' = a report too big to pin on one strength (the plug was offline and caught up).
+CREATE TABLE IF NOT EXISTS bulb_heat (
+  diffuser_id INT UNSIGNED NOT NULL,
+  bulb_started_at DATETIME NOT NULL,
+  intensity ENUM('low','medium','high','max','unknown') NOT NULL,
+  heat_seconds INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (diffuser_id, bulb_started_at, intensity),
+  CONSTRAINT fk_bulb_heat_diffuser FOREIGN KEY (diffuser_id) REFERENCES diffusers(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

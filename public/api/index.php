@@ -245,11 +245,23 @@ if (preg_match('#^/diffusers/(\d+)/refilled$#', $path, $m) && $method === 'POST'
     respond(['diffuser' => diffuser_view(own_diffuser((int)$d['id'], $hh))]);
 }
 
+if (preg_match('#^/diffusers/(\d+)/ran-dry$#', $path, $m) && $method === 'POST') {
+    $d = own_diffuser((int)$m[1], $hh);
+    mark_ran_dry($d);
+    respond(['diffuser' => diffuser_view(own_diffuser((int)$d['id'], $hh))]);
+}
+
 if (preg_match('#^/diffusers/(\d+)/refills$#', $path, $m) && $method === 'GET') {
     $d = own_diffuser((int)$m[1], $hh);
-    $stmt = db()->prepare('SELECT scent, heat_seconds_used, created_at FROM refills WHERE diffuser_id = ? ORDER BY created_at DESC, id DESC LIMIT 20');
+    $stmt = db()->prepare('SELECT scent, heat_seconds_used, bulb_started_at, ran_dry_heat_seconds, created_at FROM refills WHERE diffuser_id = ? ORDER BY created_at DESC, id DESC LIMIT 20');
     $stmt->execute([(int)$d['id']]);
-    respond(['refills' => array_map(fn($r) => ['scent' => $r['scent'], 'hours' => round((int)$r['heat_seconds_used'] / 3600, 1), 'at' => $r['created_at']], $stmt->fetchAll())]);
+    respond(['refills' => array_map(fn($r) => [
+        'scent' => $r['scent'],
+        'hours' => round((int)$r['heat_seconds_used'] / 3600, 1),
+        'at' => $r['created_at'],
+        'ran_dry_hours' => $r['ran_dry_heat_seconds'] !== null ? round((int)$r['ran_dry_heat_seconds'] / 3600, 1) : null,
+        'mix' => bulb_mix((int)$d['id'], $r['bulb_started_at'], (int)$r['heat_seconds_used']),
+    ], $stmt->fetchAll())]);
 }
 
 if (preg_match('#^/diffusers/(\d+)/setup$#', $path, $m) && $method === 'GET') {

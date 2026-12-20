@@ -1,6 +1,6 @@
 // Network-first service worker: always try the network so deploys show up immediately; the cache
 // is only a fallback for a dropped connection. API calls are never cached.
-const CACHE = 'flowr-v2';
+const CACHE = 'flowr-v3';
 const SHELL = ['/app/', '/css/app.css', '/js/app.js', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
