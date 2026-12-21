@@ -3,6 +3,11 @@ import { intensityToSpeed, speedToIntensity, currentState, tileName, fillPercent
 export const PLATFORM_NAME = 'Flowr';
 export const PLUGIN_NAME = 'homebridge-flowr';
 
+const MISSES_BEFORE_ERROR = 3;            // one slow answer is normal; three in a row is an outage
+const RATE_LIMIT_SECONDS = 300;           // wait after a 429 without a usable Retry-After
+const RATE_LIMIT_MIN = 60;
+const RATE_LIMIT_MAX = 3600;
+
 // One accessory per Flowr diffuser:
 //   AirPurifier       Active = power, RotationSpeed = intensity, Target Auto = schedule on (Manual and turn-ons never change it),
 //                     Current state = Heating (purifying) / Resting (idle) / Off (inactive)
@@ -18,6 +23,10 @@ export class FlowrPlatform {
     this.cached = new Map();
     this.state = new Map();   // id -> latest diffuser from the server
     this.pending = new Map(); // id -> { t, change } debounced writes
+    this.misses = 0;          // checks failed in a row
+    this.downSince = 0;       // when the first of them failed
+    this.reported = '';       // what the log already says about this outage: '', 'down' or 'limited'
+    this.holdUntil = 0;       // no checks before this time (rate limited)
     this.pollSeconds = Math.max(10, Number(this.config.pollSeconds) || 20);
     this.base = String(this.config.server || 'https://flowr.kithold.com').replace(/\/+$/, '');
 
@@ -52,7 +61,16 @@ export class FlowrPlatform {
       signal: AbortSignal.timeout(10000),
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error || `Flowr server said ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(body.error || `Flowr server said ${res.status}`);
+      if (res.status === 429) {
+        const asked = Number(res.headers.get('retry-after')) || RATE_LIMIT_SECONDS;
+        err.holdSeconds = Math.min(RATE_LIMIT_MAX, Math.max(RATE_LIMIT_MIN, asked));
+        this.holdUntil = Date.now() + err.holdSeconds * 1000;
+      }
+      throw err;
+    }
+    this.holdUntil = 0;
     return body;
   }
 
@@ -62,10 +80,11 @@ export class FlowrPlatform {
   }
 
   async poll() {
-    if (this.polling) return;
+    if (this.polling || Date.now() < this.holdUntil) return;
     this.polling = true;
     try {
       const { diffusers } = await this.request();
+      this.reachable();
       const seen = new Set();
       for (const d of diffusers) {
         this.state.set(d.id, d);
@@ -78,10 +97,36 @@ export class FlowrPlatform {
         gone.forEach((a) => this.cached.delete(a.UUID));
       }
     } catch (err) {
-      this.log.error(`Could not reach Flowr: ${err.message}`);
+      this.missed(err);
     } finally {
       this.polling = false;
     }
+  }
+
+  // Each outage gets one line when it starts and one when it ends, not one per check.
+  missed(err) {
+    this.misses += 1;
+    if (this.misses === 1) this.downSince = Date.now();
+    if (err.holdSeconds) {
+      if (this.reported !== 'limited') {
+        this.log.warn(`Flowr is rate limiting this connection (429). Checking again every ${Math.ceil(err.holdSeconds / 60)} min until it clears.`);
+        this.reported = 'limited';
+      }
+    } else if (this.misses >= MISSES_BEFORE_ERROR && !this.reported) {
+      this.log.error(`Could not reach Flowr ${this.misses} times in a row: ${err.message}. Still trying.`);
+      this.reported = 'down';
+    } else {
+      this.log.debug(`Missed a Flowr check (${this.misses} in a row): ${err.message}`);
+    }
+  }
+
+  reachable() {
+    if (this.reported) {
+      const minutes = Math.max(1, Math.round((Date.now() - this.downSince) / 60000));
+      this.log.info(`Flowr is reachable again after about ${minutes} min.`);
+    }
+    this.misses = 0;
+    this.reported = '';
   }
 
   uuid(id) {

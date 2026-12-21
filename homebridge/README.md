@@ -28,7 +28,7 @@ The plugin isn't on npm yet, so install it from the GitHub release.
 1. In the Homebridge UI, open **Terminal** and run:
 
    ```bash
-   npm install --save https://github.com/lifeisbeta/flowr-home/releases/download/homebridge-flowr-v0.1.3/homebridge-flowr-0.1.3.tgz
+   npm install --save https://github.com/lifeisbeta/flowr-home/releases/download/homebridge-flowr-v0.1.4/homebridge-flowr-0.1.4.tgz
    ```
 
 2. Open **Plugins**, find **Flowr** and open its settings. Paste your Bridge Token and click **Save**.

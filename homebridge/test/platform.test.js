@@ -159,3 +159,56 @@ test('Manual from Home never turns the schedule off', async () => {
   assert.equal(target(), Characteristic.TargetAirPurifierState.AUTO);
   assert.deepEqual(calls.filter((c) => c[0] === 'error'), []);
 });
+
+// The real request(), with a scripted server: each entry is an Error, a status or 'ok'.
+function outage(t, script) {
+  const { platform } = boot();
+  delete platform.request; // back to the real one
+  const lines = [];
+  for (const level of ['info', 'warn', 'error']) platform.log[level] = (m) => lines.push([level, m]);
+  let hits = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    const step = script[hits++];
+    if (step instanceof Error) throw step;
+    if (step === 'ok') return Response.json({ diffusers: [diffuser()] });
+    return new Response('', { status: step.status, headers: step.headers });
+  });
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  return { platform, lines, hits: () => hits };
+}
+const timeout = () => new Error('The operation was aborted due to timeout');
+
+test('one or two missed checks stay out of the log', async (t) => {
+  const { platform, lines } = outage(t, ['ok', timeout(), 'ok', timeout(), timeout(), 'ok']);
+  for (let i = 0; i < 6; i++) await platform.poll();
+  assert.deepEqual(lines.filter(([, m]) => !m.startsWith('Added')), []);
+});
+
+test('a real outage logs one error and one recovery', async (t) => {
+  const { platform, lines } = outage(t, ['ok', ...Array.from({ length: 9 }, timeout), 'ok', 'ok']);
+  for (let i = 0; i < 12; i++) { await platform.poll(); t.mock.timers.tick(20000); }
+  const said = lines.filter(([, m]) => !m.startsWith('Added'));
+  assert.deepEqual(said.map(([l]) => l), ['error', 'info']);
+  assert.match(said[0][1], /3 times in a row/);
+  assert.match(said[1][1], /after about 3 min/);
+});
+
+test('a 429 stops the checks for as long as the server asks, and is logged once', async (t) => {
+  const limited = { status: 429, headers: { 'retry-after': '300' } };
+  const { platform, lines, hits } = outage(t, [limited, limited, 'ok', 'ok']);
+  await platform.poll();
+  for (let s = 20; s < 300; s += 20) { t.mock.timers.tick(20000); await platform.poll(); }
+  assert.equal(hits(), 1, 'nothing is sent during the wait');
+  t.mock.timers.tick(20000); await platform.poll();
+  assert.equal(hits(), 2);
+  t.mock.timers.tick(300000); await platform.poll();
+  t.mock.timers.tick(20000); await platform.poll();
+  assert.equal(hits(), 4, 'back to normal checks once it clears');
+  assert.deepEqual(lines.filter(([, m]) => !m.startsWith('Added')).map(([l]) => l), ['warn', 'info']);
+});
+
+test('a 429 without Retry-After waits five minutes', async (t) => {
+  const { platform } = outage(t, [{ status: 429 }]);
+  await platform.poll();
+  assert.equal(platform.holdUntil - Date.now(), 300000);
+});
